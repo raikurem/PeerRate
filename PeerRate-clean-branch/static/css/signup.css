@@ -1,0 +1,115 @@
+/* signup.css */
+.auth-card[data-page="signup"] .auth-header p {
+    margin-bottom: 20px;
+}
+
+.role-fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0 0 16px;
+}
+
+.role-fieldset legend {
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    padding: 0;
+}
+
+.role-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.role-option {
+    position: relative;
+    cursor: pointer;
+}
+
+.role-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.role-option span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--touch-min);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-canvas);
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.role-option input:checked+span {
+    border-color: var(--accent-primary);
+    background-color: rgba(255, 92, 0, 0.12);
+    color: var(--text-primary);
+}
+
+.role-option input:focus-visible+span {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.input-group input:user-invalid {
+    border-color: var(--error-border);
+}
+
+.name-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.name-row .input-group {
+    min-width: 0;
+}
+
+.role-group {
+    border: 0;
+    padding: 0;
+    margin: 0 0 16px;
+}
+
+.role-group legend {
+    padding: 0;
+    margin-bottom: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.role-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.role-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--touch-min);
+    padding: 0 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-canvas);
+    cursor: pointer;
+    accent-color: var(--accent-primary);
+}
+
+.role-option:has(input:checked) {
+    border-color: var(--accent-primary);
+}
+
+@media (max-width: 380px) {
+    .name-row {
+        grid-template-columns: 1fr;
+    }
+}

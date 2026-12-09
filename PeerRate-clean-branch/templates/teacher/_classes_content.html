@@ -1,0 +1,81 @@
+{% if account_role == 'teacher' %}
+<div class="dashboard-card">
+    <div class="card-header-flex" style="margin-bottom: 16px;">
+        <span class="card-title">Manage Subjects & Sections</span>
+    </div>
+
+    <hr> <br>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+        {% for subject in subjects %}
+        <div
+            style="background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <div class="card-header-flex" style="margin-bottom: 12px;">
+                    <strong style="font-size: 16px;">{{ subject[1] }}</strong>
+                    <form method="POST" action="/delete_subject"
+                        onsubmit="return confirm('Are you sure you want to delete this subject?');"
+                        style="display: inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="subject_id" value="{{ subject[0] }}">
+                        <button type="submit" class="close-btn" title="Delete subject">×</button>
+                    </form>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px;">
+                    {% set ns = namespace(found=false, names=[]) %}
+                    {% for section in sections %}
+                    {% if section[3] == subject[0] %}
+                    {% set ns.found = true %}
+                    {% set ns.names = ns.names + [section[1]] %}
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 8px;">
+                        <a href="/dashboard/{{ section[0] }}"
+                            style="text-decoration: none; color: var(--text-primary); font-size: 14px; flex-grow: 1;"><span>{{
+                                section[1] }}</span></a>
+                        <form method="POST" action="/delete_section" onsubmit="return confirm('Delete section?');"
+                            style="display: inline; margin-left: 8px;"><input type="hidden" name="csrf_token"
+                                value="{{ csrf_token() }}">
+                            <input type="hidden" name="section_id" value="{{ section[0] }}">
+                            <button type="submit" class="close-btn" style="font-size: 14px;"
+                                title="Delete section">×</button>
+                        </form>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+
+                    {% if not ns.found %}
+                    <span style="font-size: 13px; color: var(--text-muted); font-style: italic;">No sections
+                        created yet</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <form method="POST" action="/create_section" data-name-form="section" data-existing='{{ ns.names|tojson }}'
+                novalidate style="display: flex; gap: 8px; margin-top: auto;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="subject_id" value="{{ subject[0] }}">
+                <input type="text" name="section_name" placeholder="New section name" maxlength="100"
+                    aria-label="New section name" required class="modal-search-input"
+                    style="margin-bottom: 0; font-size: 13px; padding: 8px 12px;">
+                <button type="submit" class="btn-submit"
+                    style="white-space: nowrap; padding: 8px 14px; font-size: 13px; margin-top: 0;">Add</button>
+            </form>
+            <p class="field-error" id="sectionError_{{ subject[0] }}" role="alert" hidden></p>
+        </div>
+        {% endfor %}
+
+        <!-- DASHED ADD NEW SUBJECT CARD -->
+        <button type="button" class="add-subject-card" onclick="openJoinModal()">
+            <span class="add-subject-plus-box" aria-hidden="true">
+                <img src="{{ url_for('static', filename='images/circle-fading-plus.svg') }}" alt=""
+                    class="add-subject-icon">
+            </span>
+            <span class="add-subject-label">Add new subject</span>
+        </button>
+    </div>
+</div>
+{% else %}
+<div class="dashboard-card">
+    <p>You haven't created any subjects yet.</p>
+</div>
+{% endif %}

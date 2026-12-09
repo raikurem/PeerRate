@@ -1,0 +1,177 @@
+:root {
+    /* Backgrounds */
+    --bg-canvas: #FAFAFA;
+    --bg-surface: #FFFFFF;
+    --bg-aside: #F3F4F6;
+    --bg-hover: #F3F4F6;
+    --bg-selected: #E5E7EB;
+    --bg-elevated: #FFFFFF;
+
+    /* Text */
+    --text-primary: #111827;
+    --text-secondary: #4B5563;
+    --text-muted: #6B7280;
+    --text-disabled: #9CA3AF;
+
+    /* Borders */
+    --border-subtle: #D1D5DB;
+    --border-strong: #6B7280;
+
+    /* Accent */
+    --accent-primary: #FF5C00;
+    --accent-hover: #E55300;
+    --accent-text: #111111;
+    --accent-subtle: #FFF0E6;
+
+    /* Focus */
+    --focus-ring: #111827;
+
+    /* Error */
+    --error-bg: rgba(220, 38, 38, 0.12);
+    --error-border: #DC2626;
+    --error-text: #B91C1C;
+
+    /* Success */
+    --success-bg: #DCFCE7;
+    --success-border: #16A34A;
+    --success-text: #166534;
+
+    /* Warning */
+    --warning-bg: #FEF3C7;
+    --warning-border: #D97706;
+    --warning-text: #92400E;
+
+    /* Info */
+    --info-bg: #DBEAFE;
+    --info-border: #2563EB;
+    --info-text: #1E40AF;
+
+    /* Spacing (4px base) */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+    --space-12: 48px;
+    --space-16: 64px;
+
+    /* Typography */
+    --font-size-xs: 12px;
+    --font-size-sm: 14px;
+    --font-size-base: 16px;
+    --font-size-lg: 18px;
+    --font-size-xl: 20px;
+    --font-size-2xl: 24px;
+    --font-size-3xl: 30px;
+
+    --font-regular: 400;
+    --font-medium: 500;
+    --font-semibold: 600;
+    --font-bold: 700;
+
+    --leading-tight: 1.25;
+    --leading-normal: 1.5;
+    --leading-relaxed: 1.75;
+
+    /* Radius */
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-full: 9999px;
+
+    /* Shadows */
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.12);
+    --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.16);
+
+    /* Motion */
+    --duration-fast: 120ms;
+    --duration-normal: 200ms;
+    --duration-slow: 300ms;
+    --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+
+    /* Z-index */
+    --z-base: 0;
+    --z-dropdown: 100;
+    --z-sticky: 200;
+    --z-sidebar: 300;
+    --z-overlay: 400;
+    --z-modal: 500;
+    --z-toast: 600;
+
+    /* Other */
+    --touch-min: 44px;
+
+}
+
+:root[data-theme="dark"] {
+    /* Backgrounds */
+    --bg-canvas: #0D0D0F;
+    --bg-surface: #18181B;
+    --bg-aside: #131316;
+    --bg-hover: #27272A;
+    --bg-selected: #3F3F46;
+
+    /* Text */
+    --text-primary: #F4F4F5;
+    --text-secondary: #A1A1AA;
+    --text-muted: #8B8B95;
+    --text-disabled: #52525B;
+
+    /* Borders */
+    --border-subtle: #27272A;
+    --border-strong: #71717A;
+
+    /* Elevated surfaces */
+    --bg-elevated: #202024;
+
+    /* Accent */
+    --accent-primary: #FF5C00;
+    --accent-hover: #FF6E1A;
+    --accent-text: #111111;
+    --accent-subtle: rgba(255, 92, 0, 0.15);
+
+    /* Chart colors */
+    --chart-1: #3B82F6;
+    --chart-2: #10B981;
+    --chart-3: #F59E0B;
+    --chart-4: #8B5CF6;
+    --chart-5: #06B6D4;
+    --chart-6: #EC4899;
+    --chart-7: #64748B;
+    --chart-8: #84CC16;
+
+    /* Focus */
+    --focus-ring: #F4F4F5;
+
+    /* Error */
+    --error-bg: rgba(248, 113, 113, 0.15);
+    --error-border: #F87171;
+    --error-text: #FCA5A5;
+
+    /* Success */
+    --success-bg: rgba(74, 222, 128, 0.15);
+    --success-border: #4ADE80;
+    --success-text: #86EFAC;
+
+    /* Warning */
+    --warning-bg: rgba(250, 204, 21, 0.15);
+    --warning-border: #FACC15;
+    --warning-text: #FDE047;
+
+    /* Info */
+    --info-bg: rgba(96, 165, 250, 0.15);
+    --info-border: #60A5FA;
+    --info-text: #93C5FD;
+
+    /* Dark mode elevation */
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.15);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.2);
+    --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.25);
+    --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.3);
+}

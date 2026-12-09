@@ -1,0 +1,215 @@
+{% from "components/macros.html" import modal %}
+
+{% call modal("createGroupModal", "Create Group Set") %}
+<form method="POST" action="/create_group_set" class="stack-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="section_id" value="{{ section_id }}">
+
+    <div class="group-set-layout">
+        <div class="group-set-settings">
+            <div class="form-group">
+                <label for="set_name">Name this set of groups</label>
+                <input type="text" id="set_name" name="set_name" placeholder="e.g. Finals teams" required>
+            </div>
+
+            <div class="form-group">
+                <label for="count">How many groups?</label>
+                <input type="number" id="count" name="count" min="1" max="50" value="4" required>
+            </div>
+
+            <div class="form-group">
+                <label>Distribution method (optional)</label>
+                <div class="strategy-options">
+                    <label class="strategy-label">
+                        <input type="radio" name="strategy" value="" checked>
+                        Don't fill (empty)
+                    </label>
+                    <label class="strategy-label">
+                        <input type="radio" name="strategy" value="random">
+                        Randomly & equally fill
+                    </label>
+                    <label class="strategy-label">
+                        <input type="radio" name="strategy" value="alphabetical">
+                        Fill alphabetically
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="group-set-students">
+            <h3>Students</h3>
+            <p>{{ students|length }} students in this section</p>
+
+            <div class="group-set-student-list">
+                <table class="student-roster">
+                    <thead>
+                        <tr>
+                            <th>Student name</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td>{{ student[2] }}, {{ student[1] }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td>No students enrolled yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <button type="submit" class="btn-submit" style="margin-top: 10px;">
+        Create groups
+    </button>
+</form>
+{% endcall %}
+
+
+
+<div class="modal-overlay" id="createTaskModal" onclick="if (event.target === this) closeModal('createTaskModal')">
+    <div class="modal-content" role="dialog" aria-modal="true" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <span>Create New Task</span>
+            <button type="button" class="close-btn" onclick="closeModal('createTaskModal')">&times;</button>
+        </div>
+        <form method="POST" action="/create_task" class="stack-form" data-form-action="create-task">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="section_id" value="{{ section_id }}">
+            <div class="form-group">
+                <label for="title">Task title</label>
+                <input type="text" id="title" name="title" placeholder="e.g. System Project" required>
+            </div>
+            <div class="form-group">
+                <label for="due_date">Due date (optional)</label>
+                <input type="date" id="due_date" name="due_date">
+            </div>
+            <div class="form-group">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <label for="group_set_id" style="margin-bottom: 0;">Groups to use</label>
+                    <a href="#" onclick="goToGroupsAndSaveDraft('{{ section_id }}'); return false;"
+                        class="modal-action-link">+ Create new group set</a>
+                </div>
+                <select id="group_set_id" name="group_set_id" class="modal-search-input" style="margin-bottom: 0;">
+                    <option value="">No groups</option>
+                    {% for gs in group_sets %}
+                    <option value="{{ gs.id }}">{{ gs.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <label for="criteria_set_id" style="margin-bottom: 0;">Criteria to use</label>
+                    <a href="/criteria" class="modal-action-link">+ Create new
+                        criteria set</a>
+                </div>
+                <select id="criteria_set_id" name="criteria_set_id" class="modal-search-input"
+                    style="margin-bottom: 0;">
+                    <option value="">Default (Participation, Contribution, Quality, Reliability, Teamwork)
+                    </option>
+                    {% for cs in criteria_sets %}
+                    <option value="{{ cs.id }}">{{ cs.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn-submit" style="margin-top: 10px;">Create task</button>
+        </form>
+    </div>
+</div>
+
+<div class="modal-overlay" id="editTaskModal" onclick="if (event.target === this) closeModal('editTaskModal')">
+    <div class="modal-content" role="dialog" aria-modal="true" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <span>Edit Task</span>
+            <button type="button" class="close-btn" onclick="closeModal('editTaskModal')">&times;</button>
+        </div>
+        <form method="POST" action="/update_task" class="stack-form" onsubmit="return confirmTaskUpdate(this)">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="task_id" value="{{ task[0] }}">
+            <input type="hidden" name="section_id" value="{{ section_id }}">
+
+            <div class="form-group">
+                <label for="edit_title">Task title</label>
+                <input type="text" id="edit_title" name="title" value="{{ task[1] }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="edit_due_date">Due date (optional)</label>
+                <input type="date" id="edit_due_date" name="due_date"
+                    value="{{ task[2].strftime('%Y-%m-%d') if task[2] else '' }}">
+            </div>
+
+            <div class="form-group">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <label for="edit_group_set_id" style="margin-bottom: 0;">Groups to use</label>
+                    <a href="#" onclick="goToGroupsAndSaveDraft('{{ section_id }}'); return false;"
+                        class="modal-action-link">+ Create new group set</a>
+                </div>
+                <select id="edit_group_set_id" name="group_set_id" class="modal-search-input" style="margin-bottom: 0;"
+                    data-original="{{ task[4] if task[4] is not none else '' }}">
+                    <option value="">No groups</option>
+                    {% for gs in group_sets %}
+                    <option value="{{ gs.id }}" {% if task[4]==gs.id %}selected{% endif %}>{{ gs.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <label for="edit_criteria_set_id" style="margin-bottom: 0;">Criteria to use</label>
+                    <a href="/criteria" class="modal-action-link">+ Create new
+                        criteria set</a>
+                </div>
+                <select id="edit_criteria_set_id" name="criteria_set_id" class="modal-search-input"
+                    style="margin-bottom: 0;" data-original="{{ task[6] if task[6] is not none else '' }}">
+                    <option value="">Default (Participation, Contribution, Quality, Reliability, Teamwork)
+                    </option>
+                    {% for cs in criteria_sets %}
+                    <option value="{{ cs.id }}" {% if task[6]==cs.id %}selected{% endif %}>{{ cs.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit" class="btn-submit" style="margin-top: 10px;">Save changes</button>
+        </form>
+    </div>
+</div>
+<div class="modal-overlay" id="taskUpdateConfirmModal" onclick="if (event.target === this) closeTaskUpdateConfirm()">
+
+    <div class="modal-content danger-modal" role="dialog" aria-modal="true" onclick="event.stopPropagation()">
+
+        <div class="modal-header danger-modal-header">
+            <span>Confirm Changes</span>
+            <button type="button" class="close-btn" onclick="closeTaskUpdateConfirm()">&times;</button>
+        </div>
+
+        <div class="danger-modal-body">
+            <div class="danger-warning-icon">!</div>
+
+            <h3>Are you absolutely sure?</h3>
+
+            <p>
+                Changing the criteria or group assignment will
+                <strong>permanently delete all existing ratings</strong>
+                for this task.
+            </p>
+
+            <p class="danger-subtext">
+                This action cannot be undone.
+            </p>
+        </div>
+
+        <div class="modal-actions">
+            <button type="button" class="btn-danger" onclick="confirmTaskUpdateSubmit()">
+                Delete Ratings & Continue
+            </button>
+        </div>
+
+    </div>
+</div>

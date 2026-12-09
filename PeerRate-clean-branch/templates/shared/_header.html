@@ -1,0 +1,42 @@
+<!-- HEADER -->
+<div class="top-header">
+    <div style="display: flex; align-items: center; gap: 15px;">
+        {% if task %}
+        <h1>{{ task[1] }}</h1>
+        {% elif section_id %}
+        <h1>{{ section_name }}</h1>
+        {% else %}
+        <h1>Hello, {{ name[0] }}</h1>
+        {% endif %}
+    </div>
+
+    <div class="top-actions">
+        <button class="btn-add-subject" onclick="openJoinModal()"
+            title="{% if account_role == 'teacher' %}Create a subject{% else %}Join a class{% endif %}">
+            +
+        </button>
+
+        <div class="profile-container">
+            <div class="profile-btn" onclick="toggleProfileDropdown(event)">
+                <div class="subject-avatar">{{ name[0][0]|upper }}</div>
+            </div>
+
+            <div class="profile-dropdown" id="profileDropdown">
+                <div class="account-card-top">
+                    <div class="account-avatar-large">
+                        <div class="subject-avatar">{{ name[0][0]|upper }}</div>
+                    </div>
+
+                    <div class="account-details">
+                        <span class="account-name">{{ name[0] }} {{ name[1] }}</span>
+                    </div>
+                </div>
+
+                <a href="/logout" class="dropdown-menu-item">
+                    <span>&#128682;</span>
+                    <span>Sign out</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

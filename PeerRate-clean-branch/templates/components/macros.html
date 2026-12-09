@@ -1,0 +1,61 @@
+{% macro card(title=None, class_name="", heading_level="h2") -%}
+{% set tag = heading_level if heading_level in ["h2", "h3", "h4", "h5", "h6"] else "h2" %}
+<div class="dashboard-card {{ class_name }}">
+    {% if title %}
+    <div class="card-header-flex">
+        <{{ tag }} class="card-title">{{ title }}</{{ tag }}>
+    </div>
+    {% endif %}
+    {% if caller is defined %}{{ caller() }}{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro pill(label, class_name="") -%}
+<span class="pill-tag {{ class_name }}">{{ label }}</span>
+{%- endmacro %}
+
+{% macro empty_state(message) -%}
+<p class="empty-state">{{ message }}</p>
+{%- endmacro %}
+
+{% macro csrf_field() -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{% macro confirm_form(action, field_name, field_value, message, button_label="Delete", button_class="") -%}
+<form method="POST" action="{{ action }}" data-confirm-message="{{ message }}"
+    onsubmit="return confirm(this.dataset.confirmMessage);">
+    {{ csrf_field() }}
+    <input type="hidden" name="{{ field_name }}" value="{{ field_value }}">
+    <button type="submit" {% if button_class %} class="{{ button_class }}" {% endif %}>{{ button_label }}</button>
+</form>
+{%- endmacro %}
+
+{% macro modal(id, title, class_name="") -%}
+{% set heading_id = id ~ "-title" %}
+<div class="modal-overlay" id="{{ id }}" onclick="if (event.target === this) closeModal('{{ id }}')">
+    <div class="modal-content {{ class_name }}" role="dialog" aria-modal="true" aria-labelledby="{{ heading_id }}">
+        <div class="modal-header">
+            <h2 class="modal-title" id="{{ heading_id }}">{{ title }}</h2>
+            <button type="button" class="close-btn" aria-label="Close" onclick="closeModal('{{ id }}')">×</button>
+        </div>
+        {% if caller is defined %}{{ caller() }}{% endif %}
+    </div>
+</div>
+{%- endmacro %}
+
+
+{% macro criterion_row(name='', weight='') %}
+<div class="criterion-row">
+    <input type="text" name="criteria[]" value="{{ name }}" required maxlength="100" placeholder="Criterion name"
+        aria-label="Criterion name" class="modal-search-input">
+    <div class="weight-field">
+        <input type="text" name="weights[]" value="{{ weight }}" class="modal-search-input weight-input"
+            inputmode="numeric" maxlength="3" pattern="[1-9][0-9]?|100" title="Whole number from 1 to 100" required
+            aria-label="Weight in percent" placeholder="0">
+        <span class="weight-suffix" aria-hidden="true">%</span>
+    </div>
+    <button type="button" class="close-btn" aria-label="Remove criterion"
+        onclick="removeCriterionRow(this)">&times;</button>
+</div>
+{% endmacro %}

@@ -1,0 +1,382 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import criterion_row %}
+
+{% block title %}PeerRate - Criteria Library{% endblock %}
+
+
+{% block head %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/criteria_library.css') }}">
+{% endblock %}
+{% block page_content %}
+{% set colors = [
+'var(--chart-1)',
+'var(--chart-2)',
+'var(--chart-3)',
+'var(--chart-4)',
+'var(--chart-5)',
+'var(--chart-6)',
+'var(--chart-7)',
+'var(--chart-8)'
+] %}
+
+<div class="criteria-page">
+
+    <!-- PAGE HEADER -->
+    <div class="criteria-page-header">
+        <div>
+            <span class="criteria-eyebrow">ASSESSMENT SETTINGS</span>
+            <h1 class="criteria-page-title">Criteria Library</h1>
+            <p class="criteria-page-subtitle">
+                Create and manage reusable rubrics for evaluating student contributions.
+            </p>
+        </div>
+
+        <button type="button" class="criteria-create-btn" onclick="openModal('createCriteriaModal')">
+            <span class="criteria-plus">+</span>
+            Create criteria set
+        </button>
+    </div>
+
+    <!-- DEFAULT RUBRIC -->
+    <section class="criteria-section">
+        <div class="criteria-section-heading">
+            <div>
+                <h2>Default rubric</h2>
+                <p>A ready-to-use starting point for your assessments.</p>
+            </div>
+        </div>
+
+        <div class="criteria-card criteria-default-card">
+
+            <div class="criteria-card-header">
+                <div class="criteria-card-title-group">
+                    <div class="criteria-card-icon criteria-default-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3" />
+                            <path d="M16 3h5v5" />
+                            <path d="M10 14 21 3" />
+                            <path d="m8 10 2 2" />
+                        </svg>
+                    </div>
+
+                    <div>
+                        <div class="criteria-title-line">
+                            <h3>Default Rubric</h3>
+                            <span class="criteria-badge criteria-badge-default">Built-in</span>
+                        </div>
+                        <p>Equal weighting across five assessment criteria.</p>
+                    </div>
+                </div>
+
+                <form method="POST" action="/criteria/duplicate-default">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="criteria-secondary-btn">
+                        Duplicate to edit
+                    </button>
+                </form>
+            </div>
+
+            <div class="criteria-divider"></div>
+
+            <div class="default-rubric-chart">
+
+
+                {% set ns = namespace(total=0) %}
+                <div class="rubric-pie-chart" role="img" aria-label="Pie chart showing the default rubric criteria"
+                    style="background: conic-gradient(
+        {% for item in default_rubric %}
+            {% set start = ns.total %}
+            {% set ns.total = ns.total + item.weight %}
+            {{ colors[loop.index0] if loop.index0 < colors|length else 'var(--chart-1)' }}
+            {{ start }}% {{ ns.total }}%{% if not loop.last %}, {% endif %}
+        {% endfor %}
+    );">
+                </div>
+
+                <div class="rubric-chart-legend">
+                    {% for item in default_rubric %}
+                    <div class="rubric-legend-item">
+                        <span class="rubric-legend-color rubric-color-{{ loop.index }}"></span>
+                        <span>{{ item.name }}</span>
+                        <strong>{{ item.weight }}%</strong>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <p class="criteria-readonly-note">
+                <span>ⓘ</span>
+                This built-in rubric is read-only. Duplicate it to create your own version.
+            </p>
+        </div>
+    </section>
+
+    <!-- CUSTOM CRITERIA SETS -->
+    <section class="criteria-section criteria-custom-section">
+
+        <div class="criteria-section-heading">
+            <div>
+                <h2>Your criteria sets</h2>
+                <p>Custom rubrics you've created for your assessments.</p>
+            </div>
+
+            <span class="criteria-count">
+                {{ criteria_sets|length }} {{ 'set' if criteria_sets|length == 1 else 'sets' }}
+            </span>
+        </div>
+
+        {% if criteria_sets %}
+        <div class="criteria-list criteria-grid">
+
+            {% for cs in criteria_sets %}
+            <article class="criteria-card criteria-custom-card">
+
+                <div class="criteria-card-header">
+                    <div class="criteria-card-title-group">
+                        <div class="criteria-card-icon criteria-custom-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                <path d="M14 2v6h6" />
+                                <path d="M8 13h8" />
+                                <path d="M8 17h8" />
+                            </svg>
+                        </div>
+
+                        <div class="criteria-title-content">
+                            <div class="criteria-title-line">
+                                <h3>{{ cs.name }}</h3>
+
+                            </div>
+
+                            <p>
+                                Used in {{ cs.task_count }}
+                                {{ 'task' if cs.task_count == 1 else 'tasks' }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="criteria-actions">
+
+                        <form method="POST" action="/criteria/{{ cs.id }}/duplicate">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="criteria-action-btn" title="Duplicate criteria set">
+                                Duplicate
+                            </button>
+                        </form>
+
+
+                        <button type="button" class="criteria-icon-btn" title="Edit criteria set"
+                            aria-label="Edit {{ cs.name }}" onclick="openModal('editCriteriaModal_{{ cs.id }}')">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m16 4 4 4" />
+                                <path d="M4 20h4l11-11a2.8 2.8 0 0 0-4-4L4 16z" />
+                            </svg>
+                        </button>
+
+
+                        <form method="POST" action="/delete_criteria_set"
+                            onsubmit="return confirm('Are you sure you want to delete this criteria set?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="criteria_set_id" value="{{ cs.id }}">
+                            <button type="submit" class="criteria-icon-btn criteria-delete-btn"
+                                title="Delete criteria set" aria-label="Delete {{ cs.name }}">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 6h18" />
+                                    <path d="M8 6V4h8v2" />
+                                    <path d="m19 6-1 14H6L5 6" />
+                                    <path d="M10 11v5M14 11v5" />
+                                </svg>
+                            </button>
+                        </form>
+
+                    </div>
+                </div>
+
+                <div class="criteria-divider"></div>
+
+                <div class="criteria-card-footer">
+                    <span class="criteria-footer-label">ASSESSMENT CRITERIA</span>
+
+                    {% if cs.criteria_items %}
+                    <div class="default-rubric-chart">
+                        <div class="rubric-pie-chart" role="img"
+                            aria-label="Pie chart showing the weights of {{ cs.name }}" style="background: conic-gradient(
+        {% set ns = namespace(total=0) %}
+        {% for item in cs.criteria_items %}
+            {% set start = ns.total %}
+            {% set ns.total = ns.total + item[1] %}
+            {{ colors[loop.index0] if loop.index0 < colors|length else 'var(--chart-1)' }} {{ start }}% {{ ns.total }}%{% if not loop.last %}, {% endif %}
+        {% endfor %}
+    );">
+                        </div>
+
+                        <div class="rubric-chart-legend">
+                            {% for item in cs.criteria_items %}
+                            <div class="rubric-legend-item">
+                                <span class="rubric-legend-color rubric-color-{{ loop.index }}"></span>
+                                <span>{{ item[0] }}</span>
+                                <strong>{{ item[1] }}%</strong>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <span class="criteria-empty-text">No criteria defined</span>
+                    {% endif %}
+                </div>
+
+            </article>
+            {% endfor %}
+
+            <button type="button" class="add-subject-card" onclick="openModal('createCriteriaModal')">
+                <span class="add-subject-plus-box" aria-hidden="true">
+                    <img src="{{ url_for('static', filename='images/circle-fading-plus.svg') }}" alt=""
+                        class="add-subject-icon">
+                </span>
+                <span class="add-subject-label">Add criteria set</span>
+            </button>
+
+        </div>
+
+
+        {% else %}
+        <div class="criteria-empty-state">
+            <div class="criteria-empty-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M12 5v14" />
+                    <path d="M5 12h14" />
+                </svg>
+            </div>
+            <h3>No custom criteria sets yet</h3>
+            <p>Create your first criteria set to start building reusable assessment rubrics.</p>
+            <button type="button" class="criteria-create-btn" onclick="openModal('createCriteriaModal')">
+                Create your first criteria set
+            </button>
+        </div>
+        {% endif %}
+
+    </section>
+</div>
+
+{% endblock %}
+
+
+{% block page_modals %}
+
+{% for cs in criteria_sets %}
+
+<div class="modal-overlay criteria-modal-overlay" id="editCriteriaModal_{{ cs.id }}"
+    onclick="if (event.target === this) closeModal('editCriteriaModal_{{ cs.id }}')">
+
+    <div class="modal-content criteria-modal" role="dialog" aria-modal="true" onclick="event.stopPropagation()">
+
+        <div class="modal-header criteria-modal-header">
+            <div>
+                <span class="criteria-modal-eyebrow">RUBRIC SETTINGS</span>
+                <h2>Edit criteria set</h2>
+                <p>Update your assessment criteria and their weights.</p>
+            </div>
+            <button type="button" class="criteria-modal-close" aria-label="Close modal"
+                onclick="closeModal('editCriteriaModal_{{ cs.id }}')">×</button>
+        </div>
+
+        <form method="POST" action="/update_criteria_set" class="stack-form criteria-form" data-weight-form>
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="criteria_set_id" value="{{ cs.id }}">
+
+            <div class="form-group">
+                <label for="edit_set_name_{{ cs.id }}">Criteria set name</label>
+                <input type="text" id="edit_set_name_{{ cs.id }}" name="set_name" value="{{ cs.name }}" maxlength="100"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <div class="criteria-items-head">
+                    <label>Criteria and weights</label>
+                    <button type="button" class="link-btn" onclick="equalSplitWeights(this)">Split equally</button>
+                </div>
+
+                <div id="editCriteriaList_{{ cs.id }}" class="criteria-input-list">
+                    {% for item in cs.criteria_items %}
+                    {{ criterion_row(item[0], item[1]) }}
+                    {% endfor %}
+                </div>
+
+                <button type="button" class="btn-add-row" onclick="addCriterionRow('editCriteriaList_{{ cs.id }}')">
+                    + Add another criterion
+                </button>
+                <p class="criteria-limit-message" aria-live="polite"></p>
+                <p class="weight-total" role="status" aria-live="polite"></p>
+            </div>
+
+            <button type="submit" class="btn-submit criteria-submit-btn">
+                Save changes
+            </button>
+
+        </form>
+    </div>
+</div>
+
+{% endfor %}
+
+
+<!-- CREATE MODAL -->
+<div class="modal-overlay criteria-modal-overlay" id="createCriteriaModal"
+    onclick="if (event.target === this) closeModal('createCriteriaModal')">
+
+    <div class="modal-content criteria-modal" role="dialog" aria-modal="true" onclick="event.stopPropagation()">
+
+        <div class="modal-header criteria-modal-header">
+            <div>
+                <span class="criteria-modal-eyebrow">NEW RUBRIC</span>
+                <h2>Create criteria set</h2>
+                <p>Define the criteria used to evaluate student contributions.</p>
+            </div>
+
+            <button type="button" class="criteria-modal-close" aria-label="Close modal"
+                onclick="closeModal('createCriteriaModal')">×</button>
+        </div>
+
+        <form method="POST" action="/create_criteria_set" class="stack-form criteria-form" data-weight-form>
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label for="criteria_set_name">Criteria set name</label>
+                <input type="text" id="criteria_set_name" name="set_name" placeholder="e.g. Project Rubric"
+                    maxlength="100" required>
+            </div>
+
+            <div class="form-group">
+                <div class="criteria-items-head">
+                    <label>Criteria and weights</label>
+                    <button type="button" class="link-btn" onclick="equalSplitWeights(this)">Split equally</button>
+                </div>
+
+                <div id="criteriaInputList" class="criteria-input-list">
+                    {{ criterion_row() }}
+                </div>
+
+                <button type="button" class="btn-add-row" onclick="addCriterionRow('criteriaInputList')">
+                    + Add another criterion
+                </button>
+                <p class="criteria-limit-message" aria-live="polite"></p>
+                <p class="weight-total" role="status" aria-live="polite"></p>
+            </div>
+
+            <button type="submit" class="btn-submit criteria-submit-btn">
+                Create criteria set
+            </button>
+
+        </form>
+    </div>
+</div>
+
+{% endblock %}

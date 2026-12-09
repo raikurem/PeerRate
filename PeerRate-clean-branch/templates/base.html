@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    {% block head %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PeerRate - Dashboard{% endblock %}</title>
+
+
+    <script>
+        (function () {
+            var theme = "light";
+
+            try {
+                var saved = localStorage.getItem("peerrate_theme");
+                theme = (saved === "light" || saved === "dark") ? saved
+                    : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+            } catch (e) { }
+
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/flash.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    {% block page_css %}{% endblock %}
+    {% endblock %}
+</head>
+
+<body>
+
+    <div id="pageAnnouncement" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    {% include "shared/_sidebar.html" %}
+    <div class="main-content">
+        <div id="pageHeader">
+            {% include "shared/_header.html" %}
+        </div>
+        {% include "shared/_flash.html" %}
+        <div id="pageContent">
+            {% block page_content %}{% endblock %}
+        </div>
+
+        <div id="pageModals">
+            {% block page_modals %}{% endblock %}
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+    <div id="toastContainer" class="toast-container" aria-relevant="additions"></div>
+</body>
+
+
+</html>

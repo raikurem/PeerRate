@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log In — PeerRate</title>
+
+    <script>
+        (function () {
+            var theme = "light";
+            try {
+                var saved = localStorage.getItem("peerrate_theme");
+                theme = (saved === "light" || saved === "dark") ? saved
+                    : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+            } catch (e) { }
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+
+<body>
+    <div class="auth-shell">
+        <header class="auth-topbar">
+            <a class="nav-brand" href="{{ url_for('login') }}">
+                <img class="nav-logo" src="{{ url_for('static', filename='images/peerrate-logo.png') }}" alt=""
+                    width="48" height="48">
+                <span>PeerRate</span>
+            </a>
+            <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch color theme">
+                <span class="icon-sun" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="lucide lucide-sun preview-icon">
+                        <circle cx="12" cy="12" r="4" />
+                        <path d="M12 2v2" />
+                        <path d="M12 20v2" />
+                        <path d="m4.93 4.93 1.41 1.41" />
+                        <path d="m17.66 17.66 1.41 1.41" />
+                        <path d="M2 12h2" />
+                        <path d="M20 12h2" />
+                        <path d="m6.34 17.66-1.41 1.41" />
+                        <path d="m19.07 4.93-1.41 1.41" />
+                    </svg>
+                </span>
+                <span class="icon-moon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="lucide lucide-moon preview-icon">
+                        <path
+                            d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />
+                    </svg>
+                </span>
+            </button>
+        </header>
+
+        <aside class="auth-aside" aria-hidden="true">
+
+            <p class="brand-copy">Honest peer feedback in one tap.</p>
+        </aside>
+
+        <main class="auth-main">
+            <section class="auth-card" data-page="login" aria-labelledby="login-heading">
+                <div class="auth-header">
+                    <h1 id="login-heading">Welcome back</h1>
+                    <p>Log in to your account to continue.</p>
+                </div>
+
+                {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                <div class="alert-success" role="status">
+                    {{ messages[0] }}
+                </div>
+                {% endif %}
+                {% endwith %}
+
+                {% if error %}
+                <div class="alert-error" role="alert">
+                    {{ error }}
+                </div>
+                {% endif %}
+
+                <form method="POST" action="{{ url_for('login') }}" data-auth-form="login" novalidate>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="input-group">
+                        <label for="email">Email address</label>
+                        <input type="email" id="email" name="email" value="{{ request.form.get('email', '') }}"
+                            autocomplete="email" inputmode="email" placeholder="student@school.edu"
+                            aria-describedby="email-error" required>
+                        <span id="email-error" class="field-error" role="alert" hidden></span>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="password">Password</label>
+                        <div class="password-field">
+                            <input type="password" id="password" name="password" autocomplete="current-password"
+                                placeholder="Enter your password" aria-describedby="password-error" required>
+                            <button type="button" class="toggle-password" data-toggle-password="password"
+                                aria-label="Show password">
+                                Show
+                            </button>
+                        </div>
+                        <span id="password-error" class="field-error" role="alert" hidden></span>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Log in</button>
+                </form>
+
+                <p class="form-footer">
+                    Don't have an account? <a href="{{ url_for('signup') }}">Sign up</a>
+                </p>
+            </section>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/auth.js') }}" defer></script>
+</body>
+
+</html>

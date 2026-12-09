@@ -1,0 +1,178 @@
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <button type="button" class="menu-toggle-btn" aria-label="Toggle menu" onclick="toggleSidebar()">
+            <span class="icon-menu" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="menu-icon lucide lucide-menu">
+                    <path d="M4 5h16" />
+                    <path d="M4 12h16" />
+                    <path d="M4 19h16" />
+                </svg>
+            </span>
+        </button>
+        <span class="brand-text">PeerRate</span>
+    </div>
+
+    <ul class="sidebar-menu">
+        <div class="menu-top">
+            <li>
+                <a href="/dashboard" class="spa-link{% if active_page == 'dashboard' %} active{% endif %}" {% if
+                    active_page=='dashboard' %}aria-current="page" {% endif %}>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="lucide lucide-layout-grid preview-icon">
+                        <rect width="7" height="7" x="3" y="3" rx="1" />
+                        <rect width="7" height="7" x="14" y="3" rx="1" />
+                        <rect width="7" height="7" x="14" y="14" rx="1" />
+                        <rect width="7" height="7" x="3" y="14" rx="1" />
+                    </svg>
+                    <span class="text">Dashboard</span>
+                </a>
+            </li>
+
+            {% if account_role == 'teacher' and subjects %}
+            <li class="classes-menu-item">
+                <div class="classes-row">
+                    <a href="{{ url_for('classes') }}"
+                        class="classes-link spa-link {% if active_page == 'classes' %}active{% endif %}" {% if
+                        active_page=='classes' %}aria-current="page" {% endif %}>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-book-open preview-icon">
+                            <path d="M12 5v16" />
+                            <path
+                                d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" />
+                        </svg>
+                        <span class="text">Classes</span>
+                    </a>
+
+                    <!-- Clicking the arrow only toggles the dropdown -->
+                    <button type="button" class="classes-toggle" aria-label="Toggle classes dropdown"
+                        aria-expanded="{{ 'true' if section_id else 'false' }}" aria-controls="classesSubmenu"
+                        onclick="toggleClassesDropdown(this)">
+                        <span class="arrow-icon">&#9660;</span>
+                    </button>
+
+                </div>
+
+                <div class="submenu-items" id="classesSubmenu"
+                    style="display: {{ 'block' if section_id else 'none' }};">
+                    {% for subject in subjects %}
+                    <details open style="margin-bottom: 4px;">
+                        <summary class="enrolled-item" style="cursor: pointer; justify-content: space-between;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div class="subject-avatar" style="width: 22px; height: 22px; font-size: 11px;">
+                                    {{ subject[1][0]|upper }}
+                                </div>
+                                <span style="font-size: 13px; font-weight: 600;">{{ subject[1] }}</span>
+                            </div>
+                            <span style="font-size: 10px;">&#9660;</span>
+                        </summary>
+
+                        <div class="submenu-items"
+                            style="border-left: 2px solid var(--sidebar-border); margin-left: 14px; padding-left: 12px;">
+                            {% set ns = namespace(has_sec=false) %}
+                            {% for section in sections %}
+                            {% if section[3] == subject[0] %}
+                            {% set ns.has_sec = true %}
+                            <a href="/dashboard/{{ section[0] }}"
+                                class="enrolled-item spa-link{% if section_id == section[0] %} active{% endif %}" {% if
+                                section_id==section[0] %}aria-current="page" {% endif %}>
+                                <div class="subject-info">
+                                    <span class="subject-title" style="font-size: 13px;">
+                                        {{ section[1] }}
+                                    </span>
+                                </div>
+                            </a>
+                            {% endif %}
+                            {% endfor %}
+
+                            {% if not ns.has_sec %}
+                            <span style="font-size: 12px; padding: 4px 8px; font-style: italic;">
+                                No sections yet
+                            </span>
+                            {% endif %}
+                        </div>
+                    </details>
+                    {% endfor %}
+                </div>
+            </li>
+
+
+
+            {% endif %}
+            {% if account_role == 'teacher' %}
+            <li>
+                <a href="/criteria" class="spa-link{% if active_page == 'criteria' %} active{% endif %}" {% if
+                    active_page=='criteria' %}aria-current="page" {% endif %}>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 11l3 3L22 4" />
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                    </svg>
+                    <span class="text">Criteria</span>
+                </a>
+            </li>
+            {% endif %}
+
+
+            {% if account_role == 'student' and joined %}
+            <li>
+                <details open>
+                    <summary>
+                        <div class="summary-title">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="lucide lucide-graduation-cap preview-icon">
+                                <path
+                                    d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+                                <path d="M22 10v6" />
+                                <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
+                            </svg>
+                            <span class="text">Enrolled</span>
+                        </div>
+                        <span class="arrow-icon">&#9660;</span>
+                    </summary>
+
+                    <div class="submenu-items">
+                        {% for item in joined %}
+                        <a href="/dashboard/{{ item[2] }}"
+                            class="enrolled-item spa-link{% if section_id == item[2] %} active{% endif %}" {% if
+                            section_id==item[2] %}aria-current="page" {% endif %}>
+                            <div class="subject-avatar">{{ item[1][0]|upper }}</div>
+                            <div class="subject-info">
+                                <span class="subject-title">{{ item[1] }}</span>
+                                <small class="section-label">{{ item[0] }}</small>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </details>
+            </li>
+            {% endif %}
+        </div>
+
+        <div class="menu-bottom">
+            <li>
+                <details>
+                    <summary>
+                        <div class="summary-title">
+                            <span class="icon">&#9881;</span>
+                            <span class="text">Settings</span>
+                        </div>
+                        <span class="arrow-icon">&#9660;</span>
+                    </summary>
+
+                    <div class="submenu-items">
+                        <a href="#" class="enrolled-item" onclick="toggleTheme(); return false;">
+                            <span class="subject-avatar">&#127763;</span>
+                            <span class="subject-title">Change Theme</span>
+                        </a>
+                    </div>
+                </details>
+            </li>
+        </div>
+    </ul>
+</div>

@@ -1,0 +1,4 @@
+/* login.css — page-specific adjustments for login */
+.auth-card[data-page="login"] .auth-header p {
+    margin-bottom: 24px;
+}

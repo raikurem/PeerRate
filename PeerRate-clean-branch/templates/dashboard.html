@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PeerRate - Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <span class="brand-text">PeerRate</span>
+        </div>
+
+        <ul class="sidebar-menu">
+            <div class="menu-top">
+                <li {% if not section_id %}class="active" {% endif %}>
+                    <a href="/dashboard">
+                        <span class="icon">&#8962;</span>
+                        <span class="text">Dashboard</span>
+                    </a>
+                </li>
+
+                {% if account_role == 'teacher' and subjects %}
+                <li>
+                    <details open>
+                        <summary>
+                            <div class="summary-title">
+                                <span class="icon">&#128214;</span>
+                                <span class="text">Teaching</span>
+                            </div>
+                            <span class="arrow-icon">&#9660;</span>
+                        </summary>
+
+                        <div class="submenu-items">
+                            {% for subject in subjects %}
+                            <details open style="margin-bottom: 4px;">
+                                <summary class="enrolled-item" style="cursor: pointer; justify-content: space-between;">
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <div class="subject-avatar" style="width: 22px; height: 22px; font-size: 11px;">
+                                            {{ subject[1][0]|upper }}</div>
+                                        <span style="font-size: 13px; font-weight: 600;">{{ subject[1] }}</span>
+                                    </div>
+                                    <span style="font-size: 10px;">&#9660;</span>
+                                </summary>
+
+                                <div class="submenu-items"
+                                    style="border-left: 2px solid var(--border-color); margin-left: 14px; padding-left: 12px;">
+                                    {% set ns = namespace(has_sec=false) %}
+                                    {% for section in sections %}
+                                    {% if section[3] == subject[0] %}
+                                    {% set ns.has_sec = true %}
+                                    <a href="/dashboard/{{ section[0] }}" class="enrolled-item"
+                                        style="background: {% if section_id == section[0] %}rgba(16, 185, 129, 0.12);{% else %}transparent;{% endif %}">
+                                        <div class="subject-info">
+                                            <span class="subject-title"
+                                                style="font-size: 13px; color: {% if section_id == section[0] %}#34d399{% else %}var(--text-muted){% endif %};">
+                                                {{ section[1] }}
+                                            </span>
+                                        </div>
+                                    </a>
+                                    {% endif %}
+                                    {% endfor %}
+
+                                    {% if not ns.has_sec %}
+                                    <span
+                                        style="font-size: 12px; color: var(--text-muted); padding: 4px 8px; font-style: italic;">No
+                                        sections yet</span>
+                                    {% endif %}
+                                </div>
+                            </details>
+                            {% endfor %}
+                        </div>
+                    </details>
+                </li>
+                {% endif %}
+                {% if account_role == 'student' and joined %}
+                <li>
+                    <details open>
+                        <summary>
+                            <div class="summary-title">
+                                <span class="icon">&#127891;</span>
+                                <span class="text">Enrolled</span>
+                            </div>
+                            <span class="arrow-icon">&#9660;</span>
+                        </summary>
+
+                        <div class="submenu-items">
+                            {% for item in joined %}
+                            <a href="/dashboard/{{ item[2] }}" class="enrolled-item">
+                                <div class="subject-avatar">{{ item[1][0]|upper }}</div>
+                                <div class="subject-info">
+                                    <span class="subject-title">{{ item[0] }} - {{ item[1] }}</span>
+                                </div>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </details>
+                </li>
+                {% endif %}
+            </div>
+
+            <div class="menu-bottom">
+                <li>
+                    <details>
+                        <summary>
+                            <div class="summary-title">
+                                <span class="icon">&#9881;</span>
+                                <span class="text">Settings</span>
+                            </div>
+                            <span class="arrow-icon">&#9660;</span>
+                        </summary>
+
+                        <div class="submenu-items">
+                            <a href="#" class="enrolled-item" onclick="toggleTheme(); return false;">
+                                <span class="subject-avatar">&#127763;</span>
+                                <span class="subject-title">Change Theme</span>
+                            </a>
+                        </div>
+                    </details>
+                </li>
+            </div>
+        </ul>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main-content">
+
+        <!-- HEADER -->
+        <div class="top-header">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                {% if task %}
+                <h1>{{ task[1] }}</h1>
+                {% elif section_id %}
+                <h1>{{ section_name }}</h1>
+                {% else %}
+                <h1>Hello, {{ name[0] }}</h1>
+                {% endif %}
+            </div>
+
+            <div class="top-actions">
+                <button class="btn-add-subject" onclick="openJoinModal()"
+                    title="{% if account_role == 'teacher' %}Create a subject{% else %}Join a class{% endif %}">
+                    +
+                </button>
+
+                <div class="profile-container">
+                    <div class="profile-btn" onclick="toggleProfileDropdown(event)">
+                        <div class="subject-avatar">{{ name[0][0]|upper }}</div>
+                    </div>
+
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <div class="account-card-top">
+                            <div class="account-avatar-large">
+                                <div class="subject-avatar">{{ name[0][0]|upper }}</div>
+                            </div>
+
+                            <div class="account-details">
+                                <span class="account-name">{{ name[0] }} {{ name[1] }}</span>
+                            </div>
+                        </div>
+
+                        <a href="/logout" class="dropdown-menu-item">
+                            <span>&#128682;</span>
+                            <span>Sign out</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FLASH MESSAGES -->
+        {% for message in get_flashed_messages() %}
+        <div class="dashboard-card">{{ message }}</div>
+        {% endfor %}
+
+        {% if task %}
+
+        <!-- ============ TASK VIEW ============ -->
+
+        <div class="task-bar">
+            <a class="section-link" href="/dashboard/{{ section_id }}">
+                <span>&lsaquo; Back to {{ section_name }}</span>
+            </a>
+
+            <div class="task-bar-right">
+                {% if task[5] %}
+                <span class="pill-tag">{{ task[5] }}</span>
+                {% endif %}
+
+                {% if task[3] %}
+                <span class="status-pill status-open">Rating open</span>
+                {% else %}
+                <span class="status-pill status-closed">Rating closed</span>
+                {% endif %}
+                {% if account_role == 'teacher' %}
+                <button type="button" class="btn-rate" onclick="openModal('editTaskModal')"
+                    style="background: rgba(255, 255, 255, 0.1); border: 1px solid var(--border-color);">Edit
+                    task</button>
+                <form method="POST" action="/toggle_rating">
+                    <input type="hidden" name="task_id" value="{{ task[0] }}">
+                    <button type="submit" class="btn-rate">
+                        {% if task[3] %}Close rating{% else %}Open rating{% endif %}
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if account_role == 'teacher' %}
+
+        <!-- EVALUATION CRITERIA CARD -->
+        <div class="dashboard-card evaluation-criteria-card">
+            <div class="card-header-flex">
+                <span class="card-title">Evaluation Criteria</span>
+                <span class="pill-tag criteria-badge-set">
+                    {{ task[7] if task[7] else 'Default Rubric' }}
+                </span>
+            </div>
+            <div class="criteria-items-wrapper">
+                {% for c in task_criteria %}
+                <span class="pill-tag criterion-pill">
+                    {{ c.name }}
+                </span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- TEACHER RESULTS -->
+        <div class="dashboard-card teacher-results-card">
+            <div class="card-header-flex">
+                <span class="card-title">Results</span>
+            </div>
+
+            {% if not task[4] %}
+            <p>This task has no group set. Create a task with a group set to collect ratings.</p>
+
+            {% elif averages %}
+            <div class="teacher-results-wrapper">
+                {% for group in averages %}
+                <details class="teacher-group-box" open>
+                    <summary class="teacher-group-header">
+                        {{ group.group_name }}
+                    </summary>
+                    <table class="teacher-results-table">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Average Score</th>
+                                <th>Ratings Received</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for m in group.members %}
+                            <tr>
+                                <td class="teacher-student-name">{{ m.name }}</td>
+                                <td>
+                                    {% if m.ratings_count > 0 %}
+                                    <span class="status-pill status-open">{{ m.avg_score | round(1) }} / 5.0</span>
+                                    {% else %}
+                                    <span class="teacher-muted-text">No ratings</span>
+                                    {% endif %}
+                                </td>
+                                <td class="teacher-muted-text">
+                                    {{ m.ratings_count }} / {{ m.expected_raters }}
+                                </td>
+                                <td>
+                                    {% if m.is_pending %}
+                                    <span class="status-pill status-pill-pending">Pending rating</span>
+                                    {% else %}
+                                    <span class="status-pill status-pill-complete">Complete ✓</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </details>
+                {% endfor %}
+            </div>
+
+            {% else %}
+            <p>No ratings yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- STUDENT FEEDBACK & NOTES -->
+        <div class="dashboard-card" style="margin-top: 20px;">
+            <div class="card-header-flex">
+                <span class="card-title">Student Feedback & Notes</span>
+            </div>
+            {% if teacher_comments %}
+            <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 12px;">
+                {% for c in teacher_comments %}
+                <div
+                    style="background: var(--bg-color); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color);">
+                    <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 6px;">
+                        <strong>About:</strong> <span style="color: var(--text-main);">{{ c[0] }} {{ c[1] }}</span>
+                        &nbsp;|&nbsp; <strong>From Peer:</strong> <span style="color: var(--text-main);">{{ c[2] }} {{
+                            c[3] }}</span>
+                    </div>
+                    <p style="margin: 0; font-size: 14px; color: var(--text-main); line-height: 1.4;">"{{ c[4] }}"</p>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p style="color: var(--text-muted); margin-top: 8px;">No written feedback submitted for this task yet.</p>
+            {% endif %}
+        </div>
+
+        {% else %}
+
+        <!-- STUDENT RATINGS (2 to 4 Card Grid, Accordion, Grayed out when rated) -->
+        <div class="dashboard-card">
+            <div class="card-header-flex">
+                <span class="card-title">
+                    {% if my_group %}
+                    Rate your group: {{ my_group.name }}
+                    {% else %}
+                    My group
+                    {% endif %}
+                </span>
+                <span class="members-count">Click a member card to rate or update</span>
+            </div>
+
+            {% if my_group %}
+            <div class="member-rating-grid">
+                {% for m in mates %}
+                {% set ns = namespace(rated = m[0] in rated_ids or m[0]|string in rated_ids) %}
+                <div class="dashboard-card member-rating-card {% if ns.rated %}rated{% endif %}"
+                    id="memberCard_{{ m[0] }}" onclick="toggleMemberCard('{{ m[0] }}')">
+
+                    <!-- CARD HEADER (CLICK TO TOGGLE) -->
+                    <div class="member-card-header">
+                        <div class="member-card-user-info">
+                            <div
+                                class="subject-avatar {% if ns.rated %}member-avatar-rated{% else %}member-avatar-pending{% endif %}">
+                                {{ m[1][0]|upper }}
+                            </div>
+                            <div>
+                                <h4 style="margin: 0; font-size: 15px; color: var(--text-main);">{{ m[1] }}</h4>
+                                <span
+                                    class="{% if ns.rated %}member-status-rated{% else %}member-status-pending{% endif %}">
+                                    {% if ns.rated %}Rated &check;{% else %}Pending rating{% endif %}
+                                </span>
+                            </div>
+                        </div>
+                        <span class="member-card-arrow" id="arrow_{{ m[0] }}">&#9660;</span>
+                    </div>
+
+                    <!-- RATING FORM (COLLAPSIBLE) -->
+                    <form class="member-rating-form" id="form_{{ m[0] }}" method="POST" action="/submit_rating"
+                        onclick="event.stopPropagation()">
+                        <input type="hidden" name="task_id" value="{{ task[0] }}">
+                        <input type="hidden" name="ratee_id" value="{{ m[0] }}">
+
+                        {% for c in task_criteria %}
+                        <div class="criteria-rating-row">
+                            <span class="criteria-rating-label">{{ c.name }}:</span>
+                            <div class="star-rating">
+                                {% for star in [5, 4, 3, 2, 1] %}
+                                <input type="radio" id="star_{{ m[0] }}_{{ c.id }}_{{ star }}" name="score_{{ c.id }}"
+                                    value="{{ star }}" {% if my_ratings.get((m[0], c.id))==star or
+                                    my_ratings.get((m[0]|string, c.id))==star or my_ratings.get((m[0],
+                                    c.id|string))==star or my_ratings.get((m[0]|string, c.id|string))==star %}checked{%
+                                    endif %} required>
+                                <label for="star_{{ m[0] }}_{{ c.id }}_{{ star }}"
+                                    title="{{ star }} stars">&#9733;</label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+
+                        <div class="form-group" style="margin-top: 14px; margin-bottom: 12px;">
+                            <label for="comment_{{ m[0] }}">Comment / Feedback:</label>
+                            <textarea id="comment_{{ m[0] }}" name="comment" rows="2" class="modal-search-input"
+                                style="resize: vertical; font-size: 13px;"
+                                placeholder="Write constructive feedback...">{{ my_comments.get(m[0], '') }}</textarea>
+                        </div>
+
+                        {% if task[3] %}
+                        <button type="submit" class="btn-submit" style="padding: 8px; font-size: 13px;">Save
+                            rating</button>
+                        {% endif %}
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p style="margin-top: 16px;">You haven't been placed in a group for this task yet.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% elif section_id %}
+
+        <!-- ============ SECTION VIEW ============ -->
+        <div id="sectionContent">
+
+            <!-- TABS -->
+            <div class="tabs">
+                <a href="/dashboard/{{ section_id }}?tab=tasks"
+                    class="{% if tab == 'tasks' %}active{% endif %}">Tasks</a>
+                <a href="/dashboard/{{ section_id }}?tab=groups"
+                    class="{% if tab == 'groups' %}active{% endif %}">Groups</a>
+                <a href="/dashboard/{{ section_id }}?tab=people"
+                    class="{% if tab == 'people' %}active{% endif %}">People</a>
+
+                {% if account_role == 'teacher' %}
+                <a href="/dashboard/{{ section_id }}?tab=criteria"
+                    class="{% if tab == 'criteria' %}active{% endif %}">Criteria</a>
+                {% endif %}
+
+                {% if account_role == 'teacher' %}
+                {% for s in sections if s[0] == section_id %}
+                <span class="pill-tag tabs-code">Join code: {{ s[2] }}</span>
+                {% endfor %}
+                {% endif %}
+            </div>
+
+            {% if tab == 'tasks' %}
+            <!-- TASKS TAB CONTENT -->
+            {% if account_role == 'teacher' %}
+            <button type="button" class="btn-create-groups-accent" style="margin: 20px 32px;"
+                onclick="openModal('createTaskModal')">+ New task</button>
+            {% endif %}
+
+            <div class="dashboard-card">
+                <div class="card-header-flex">
+                    <span class="card-title">Tasks</span>
+                </div>
+
+                {% if tasks %}
+                <div class="rating-tasks-list">
+                    {% for t in tasks %}
+                    <div class="rating-task-card"
+                        onclick="window.location.href='/dashboard/{{ section_id }}/{{ t[0] }}'"
+                        style="cursor: pointer;">
+                        <div class="task-info" style="pointer-events: none;">
+                            <h3>{{ t[1] }}</h3>
+                            <div class="task-tags">
+                                <span class="pill-tag">
+                                    {% if t[2] %}Due {{ t[2].strftime('%a, %b %d') }}{% else %}No due date{% endif %}
+                                </span>
+                                {% if t[4] %}
+                                <span class="pill-tag">{{ t[4] }}</span>
+                                {% endif %}
+                                {% if t[3] %}
+                                <span class="status-pill status-open">Rating open</span>
+                                {% else %}
+                                <span class="status-pill status-closed">Rating closed</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        {% if account_role == 'teacher' %}
+                        <form method="POST" action="/delete_task"
+                            onsubmit="return confirm('Are you sure you want to delete this task?');"
+                            onclick="event.stopPropagation();"
+                            style="margin: 0; display: inline-flex; align-items: center;">
+                            <input type="hidden" name="task_id" value="{{ t[0] }}">
+                            <input type="hidden" name="section_id" value="{{ section_id }}">
+                            <button type="submit" class="close-btn" style="font-size: 20px; padding: 4px 8px;"
+                                title="Delete task">&times;</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p>No tasks yet.</p>
+                {% endif %}
+            </div>
+
+            {% elif tab == 'groups' %}
+            <!-- GROUPS TAB CONTENT -->
+            {% if account_role == 'teacher' %}
+            <div style="margin: 20px 32px; display: flex; justify-content: flex-start;">
+                <button type="button" class="btn-create-groups-accent" onclick="openModal('createGroupModal')">+ Create
+                    groups</button>
+            </div>
+            {% endif %}
+
+            {% if group_sets %}
+            {% for gs in group_sets %}
+            <div class="dashboard-card">
+                <div class="card-header-flex">
+                    <span class="card-title">{{ gs.name }}</span>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span class="members-count">{{ gs.groups|length }} groups</span>
+                        {% if account_role == 'teacher' %}
+                        <form method="POST" action="/delete_group_set"
+                            onsubmit="return confirm('Are you sure you want to delete this group set?');"
+                            style="display: inline;">
+                            <input type="hidden" name="group_set_id" value="{{ gs.id }}">
+                            <input type="hidden" name="section_id" value="{{ section_id }}">
+                            <button type="submit" class="close-btn" style="font-size: 18px;"
+                                title="Delete group set">&times;</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="group-cards">
+                    {% for g in gs.groups %}
+                    <div class="group-card" onclick="openModal('groupModal_{{ g.id }}')">
+                        <div class="group-card-header">
+                            <div class="group-card-title-area">
+                                <strong class="group-name" id="groupName_{{ g.id }}" data-original="{{ g.name }}">{{
+                                    g.name }}</strong>
+                                <span class="members-count">{{ g.member_ids|length }} members</span>
+                            </div>
+                            {% if account_role == 'teacher' %}
+                            <button type="button" class="group-rename-btn" title="Rename group"
+                                onclick="startRenameGroup(event, {{ g.id }})">&#9998;</button>
+                            {% endif %}
+                        </div>
+
+                        <form class="inline-rename-form" id="renameForm_{{ g.id }}" method="POST" action="/rename_group"
+                            onsubmit="return validateGroupRename(this)" style="display: none;">
+                            <input type="hidden" name="group_id" value="{{ g.id }}">
+                            <input type="hidden" name="group_name" id="renameValue_{{ g.id }}">
+                        </form>
+
+                        <div class="group-card-members">
+                            {% for n in g.names %}
+                            <span class="pill-tag">{{ n }}</span>
+                            {% else %}
+                            <span class="members-count">No members yet</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- MEMBER MANAGEMENT MODALS -->
+            {% for g in gs.groups %}
+            <div class="modal-overlay" id="groupModal_{{ g.id }}"
+                onclick="if (event.target === this) closeModal('groupModal_{{ g.id }}')">
+                <div class="modal-content" onclick="event.stopPropagation()">
+                    <div class="modal-header">
+                        <span>{{ g.name }}</span>
+                        <button type="button" class="close-btn"
+                            onclick="closeModal('groupModal_{{ g.id }}')">&times;</button>
+                    </div>
+
+                    {% if account_role == 'teacher' %}
+                    <form method="POST" action="/save_group_members">
+                        <input type="hidden" name="group_id" value="{{ g.id }}">
+                        <p class="modal-note" style="margin-bottom: 12px;">Pick members. Choosing someone already in
+                            another group moves them here.</p>
+                        <input type="text" id="modalSearch_{{ g.id }}" class="modal-search-input"
+                            placeholder="Search students..." onkeyup="filterModalStudents({{ g.id }})">
+                        <div class="check-list" id="checkList_{{ g.id }}">
+                            {% for s in students %}
+                            <label class="check-row">
+                                <input type="checkbox" name="user_ids" value="{{ s[0] }}" {% if s[0] in g.member_ids
+                                    %}checked{% endif %}>
+                                <span>{{ s[1] }} {{ s[2] }}</span>
+                            </label>
+                            {% else %}
+                            <p class="modal-note">No students have joined this section yet.</p>
+                            {% endfor %}
+                        </div>
+                        <button type="submit" class="btn-submit">Save members</button>
+                    </form>
+                    {% else %}
+                    <div class="task-tags">
+                        {% for n in g.names %}
+                        <span class="pill-tag">{{ n }}</span>
+                        {% else %}
+                        <span class="members-count">No members yet</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            {% endfor %}
+            {% else %}
+            <div class="dashboard-card">
+                <p>No groups yet. {% if account_role == 'teacher' %}Use "Create groups" above to make some.{% endif %}
+                </p>
+            </div>
+            {% endif %}
+
+            {% elif tab == 'criteria' %}
+            <!-- CRITERIA TAB CONTENT -->
+            {% if account_role == 'teacher' %}
+            <div style="margin: 20px 32px; display: flex; justify-content: flex-start;">
+                <button type="button" class="btn-create-groups-accent" onclick="openModal('createCriteriaModal')">+
+                    Create criteria set</button>
+            </div>
+            {% endif %}
+
+            {% if criteria_sets %}
+            {% for cs in criteria_sets %}
+            <div class="dashboard-card">
+                <div class="card-header-flex">
+                    <span class="card-title">{{ cs.name }}</span>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span class="members-count">{{ cs.criteria_items|length }} criteria items</span>
+                        {% if account_role == 'teacher' %}
+                        <button type="button" class="group-rename-btn" title="Edit criteria set"
+                            onclick="openModal('editCriteriaModal_{{ cs.id }}')">&#9998;</button>
+                        <form method="POST" action="/delete_criteria_set"
+                            onsubmit="return confirm('Are you sure you want to delete this criteria set?');"
+                            style="display: inline;">
+                            <input type="hidden" name="criteria_set_id" value="{{ cs.id }}">
+                            <input type="hidden" name="section_id" value="{{ section_id }}">
+                            <button type="submit" class="close-btn" title="Delete criteria set">&times;</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="group-card-members">
+                    {% for item in cs.criteria_items %}
+                    <span class="pill-tag">{{ item.name }}</span>
+                    {% else %}
+                    <span class="members-count">No criteria defined</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="dashboard-card">
+                <p>No criteria sets yet. Use "+ Create criteria set" above to make templates.</p>
+            </div>
+            {% endif %}
+
+            {% elif tab == 'people' %}
+            <!-- PEOPLE TAB CONTENT -->
+            <div class="dashboard-card" style="padding: 24px 32px;">
+                <div style="margin-bottom: 40px;">
+                    <div class="card-header-flex"
+                        style="border-bottom: 2px solid var(--btn-blue); padding-bottom: 12px; margin-bottom: 16px;">
+                        <h2 style="font-size: 22px; font-weight: 500; color: var(--btn-blue); margin: 0;">Teachers</h2>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 16px; padding: 12px 0;">
+                        <div class="subject-avatar" style="width: 40px; height: 40px;">{{ teacher_name[0]|upper }}</div>
+                        <span style="font-size: 16px; font-weight: 500;">{{ teacher_name }}</span>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="card-header-flex"
+                        style="border-bottom: 2px solid var(--btn-blue); padding-bottom: 12px; margin-bottom: 16px;">
+                        <h2 style="font-size: 22px; font-weight: 500; color: var(--btn-blue); margin: 0;">
+                            {% if account_role == 'teacher' %}Students{% else %}Classmates{% endif %}
+                        </h2>
+                        <span class="members-count">{{ students|length }} students</span>
+                    </div>
+
+                    {% if students %}
+                    <div style="display: flex; flex-direction: column;">
+                        {% for s in students %}
+                        <div
+                            style="display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--border-color);">
+                            <div class="subject-avatar"
+                                style="width: 40px; height: 40px; background: rgba(255,255,255,0.1); color: var(--text-main);">
+                                {{ s[1][0]|upper }}</div>
+                            <span style="font-size: 15px;">{{ s[1] }} {{ s[2] }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p style="color: var(--text-muted); padding: 12px 0;">No students have joined yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        {% else %}
+
+        <!-- ============ HOME VIEW ============ -->
+        {% if false %}
+        <div style="margin: 24px 0 20px 20px;">
+            <div
+                style="display: inline-flex; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color); border-radius: 20px; padding: 3px; gap: 4px;">
+                <a href="{{ url_for('dashboard', mode='teaching') }}"
+                    style="text-decoration: none; padding: 6px 16px; border-radius: 16px; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 6px; {{ 'background: #3b82f6; color: #ffffff;' if mode == 'teaching' else 'color: var(--text-muted);' }}">
+                    {% if account_role == 'teacher' %}&#10003;{% endif %} Teaching
+                </a>
+                <a href="{{ url_for('dashboard', mode='enrolled') }}"
+                    style="text-decoration: none; padding: 6px 16px; border-radius: 16px; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 6px; {{ 'background: #3b82f6; color: #ffffff;' if mode == 'enrolled' else 'color: var(--text-muted);' }}">
+                    &#127891; Enrolled
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if account_role == 'teacher' %}
+        <div class="top-stats-grid">
+            <div class="stat-box">
+                <div class="title">Teaching</div>
+                <div class="number">{{ sections|length }}</div>
+                <div class="subtitle">Sections you manage</div>
+            </div>
+            <div class="stat-box">
+                <div class="title">Subjects</div>
+                <div class="number">{{ subjects|length }}</div>
+                <div class="subtitle">Created subjects</div>
+            </div>
+        </div>
+
+        {% if account_role == 'teacher' and subjects %}
+        <div class="dashboard-card">
+            <div class="card-header-flex" style="margin-bottom: 16px;">
+                <span class="card-title">Manage Subjects & Sections</span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+                {% for subject in subjects %}
+                <div
+                    style="background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <div class="card-header-flex" style="margin-bottom: 12px;">
+                            <strong style="font-size: 16px;">{{ subject[1] }}</strong>
+                            <form method="POST" action="/delete_subject"
+                                onsubmit="return confirm('Are you sure you want to delete this subject?');"
+                                style="display: inline;">
+                                <input type="hidden" name="subject_id" value="{{ subject[0] }}">
+                                <button type="submit" class="close-btn" title="Delete subject">&times;</button>
+                            </form>
+                        </div>
+
+                        <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px;">
+                            {% set ns = namespace(found=false) %}
+                            {% for section in sections %}
+                            {% if section[3] == subject[0] %}
+                            {% set ns.found = true %}
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 8px;">
+                                <a href="/dashboard/{{ section[0] }}"
+                                    style="text-decoration: none; color: var(--text-main); font-size: 14px; flex-grow: 1;"><span>{{
+                                        section[1] }}</span></a>
+                                <form method="POST" action="/delete_section"
+                                    onsubmit="return confirm('Delete section?');"
+                                    style="display: inline; margin-left: 8px;">
+                                    <input type="hidden" name="section_id" value="{{ section[0] }}">
+                                    <button type="submit" class="close-btn" style="font-size: 14px;"
+                                        title="Delete section">&times;</button>
+                                </form>
+                            </div>
+                            {% endif %}
+                            {% endfor %}
+
+                            {% if not ns.found %}
+                            <span style="font-size: 13px; color: var(--text-muted); font-style: italic;">No sections
+                                created yet</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <form method="POST" action="/create_section" style="display: flex; gap: 8px; margin-top: auto;">
+                        <input type="hidden" name="subject_id" value="{{ subject[0] }}">
+                        <input type="text" name="section_name" placeholder="New section name" required
+                            class="modal-search-input" style="margin-bottom: 0; font-size: 13px; padding: 8px 12px;">
+                        <button type="submit" class="btn-submit"
+                            style="white-space: nowrap; padding: 8px 14px; font-size: 13px; margin-top: 0;">Add</button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <div class="dashboard-card">
+            <p>You haven't created any subjects yet.</p>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <!-- ENROLLED MODE STATS -->
+        <div class="top-stats-grid">
+            <div class="stat-box">
+                <div class="title">My groups</div>
+                <div class="number">{{ my_tasks|length }}</div>
+                <div class="subtitle">Groups you're in</div>
+            </div>
+            <div class="stat-box">
+                <div class="title">Pending ratings</div>
+                <div class="number">{{ pending|length }}</div>
+                <div class="subtitle">Tasks still to rate</div>
+            </div>
+            <div class="stat-box">
+                <div class="title">Enrolled</div>
+                <div class="number">{{ joined|length }}</div>
+                <div class="subtitle">Classes enrolled</div>
+            </div>
+        </div>
+
+        {% if pending %}
+        <div class="dashboard-card">
+            <div class="card-header-flex">
+                <span class="card-title">Pending Ratings</span>
+                <span class="badge-todo">{{ pending|length }} to do</span>
+            </div>
+            <div class="rating-tasks-list">
+                {% for r in pending %}
+                <div class="rating-task-card">
+                    <div class="task-info">
+                        <h3>{{ r[1] }}</h3>
+                        <div class="subject-desc" style="color: var(--text-muted);">{{ r[7] }} &bull; {{ r[6] }}</div>
+                        <div class="task-tags">
+                            <span class="pill-tag">{{ r[8] - 1 }} groupmates to rate</span>
+                            {% if r[2] %}<span class="pill-tag">Due {{ r[2].strftime('%a, %b %d') }}</span>{% endif %}
+                        </div>
+                    </div>
+                    <a class="btn-rate" href="/dashboard/{{ r[4] }}/{{ r[0] }}">Rate</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        {% endif %}
+        {% endif %}
+
+        <!-- MODALS (Join, Create Group, Create Task, Edit Task) -->
+        <div class="modal-overlay" id="joinModal">
+            <div class="modal-content" onclick="event.stopPropagation()">
+                <div class="modal-header">
+                    <span>
+                        {% if account_role == 'teacher' %}
+                        Create a subject
+                        {% else %}
+                        Join a class
+                        {% endif %}
+                    </span>
+                    <button type="button" class="close-btn" onclick="closeJoinModal()">&times;</button>
+                </div>
+
+                {% if account_role == 'student' %}
+                <form method="POST" action="/join_section">
+                    <div class="form-group">
+                        <label for="join_code">Join with a code</label>
+                        <input type="text" id="join_code" name="join_code" placeholder="Enter join code" required>
+                    </div>
+                    <button type="submit" class="btn-submit">Join class</button>
+                </form>
+
+                {% elif account_role == 'teacher' %}
+                <form method="POST" action="/create_subject">
+                    <div class="form-group">
+                        <label for="subject_name">Create a new subject</label>
+                        <input type="text" id="subject_name" name="subject_name" placeholder="Subject name" required>
+                    </div>
+                    <button type="submit" class="btn-submit">Create subject</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="createGroupModal"
+            onclick="if (event.target === this) closeModal('createGroupModal')">
+            <div class="modal-content" onclick="event.stopPropagation()">
+                <div class="modal-header">
+                    <span>Create Group Set</span>
+                    <button type="button" class="close-btn" onclick="closeModal('createGroupModal')">&times;</button>
+                </div>
+                <form method="POST" action="/create_group_set" class="stack-form">
+                    <input type="hidden" name="section_id" value="{{ section_id }}">
+                    <div class="form-group">
+                        <label for="set_name">Name this set of groups</label>
+                        <input type="text" id="set_name" name="set_name" placeholder="e.g. Finals teams" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="count">How many groups?</label>
+                        <input type="number" id="count" name="count" min="1" max="50" value="4" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Distribution method (optional)</label>
+                        <div class="strategy-options">
+                            <label class="strategy-label"><input type="radio" name="strategy" value="" checked> Don't
+                                fill (empty)</label>
+                            <label class="strategy-label"><input type="radio" name="strategy" value="random"> Randomly &
+                                equally fill</label>
+                            <label class="strategy-label"><input type="radio" name="strategy" value="alphabetical"> Fill
+                                alphabetically</label>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit" style="margin-top: 10px;">Create groups</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="createTaskModal"
+            onclick="if (event.target === this) closeModal('createTaskModal')">
+            <div class="modal-content" onclick="event.stopPropagation()">
+                <div class="modal-header">
+                    <span>Create New Task</span>
+                    <button type="button" class="close-btn" onclick="closeModal('createTaskModal')">&times;</button>
+                </div>
+                <form method="POST" action="/create_task" class="stack-form">
+                    <input type="hidden" name="section_id" value="{{ section_id }}">
+                    <div class="form-group">
+                        <label for="title">Task title</label>
+                        <input type="text" id="title" name="title" placeholder="e.g. System Project" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="due_date">Due date (optional)</label>
+                        <input type="date" id="due_date" name="due_date">
+                    </div>
+                    <div class="form-group">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <label for="group_set_id" style="margin-bottom: 0;">Groups to use</label>
+                            <a href="#" onclick="goToGroupsAndSaveDraft('{{ section_id }}'); return false;"
+                                class="modal-action-link">+ Create new group set</a>
+                        </div>
+                        <select id="group_set_id" name="group_set_id" class="modal-search-input"
+                            style="margin-bottom: 0;">
+                            <option value="">No groups</option>
+                            {% for gs in group_sets %}
+                            <option value="{{ gs.id }}">{{ gs.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <label for="criteria_set_id" style="margin-bottom: 0;">Criteria to use</label>
+                            <a href="/dashboard/{{ section_id }}?tab=criteria" class="modal-action-link">+ Create new
+                                criteria set</a>
+                        </div>
+                        <select id="criteria_set_id" name="criteria_set_id" class="modal-search-input"
+                            style="margin-bottom: 0;">
+                            <option value="">Default (Participation, Contribution, Quality, Reliability, Teamwork)
+                            </option>
+                            {% for cs in criteria_sets %}
+                            <option value="{{ cs.id }}">{{ cs.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-submit" style="margin-top: 10px;">Create task</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="editTaskModal" onclick="if (event.target === this) closeModal('editTaskModal')">
+            <div class="modal-content" onclick="event.stopPropagation()">
+                <div class="modal-header">
+                    <span>Edit Task</span>
+                    <button type="button" class="close-btn" onclick="closeModal('editTaskModal')">&times;</button>
+                </div>
+                <form method="POST" action="/update_task" class="stack-form">
+                    <input type="hidden" name="task_id" value="{{ task[0] }}">
+                    <input type="hidden" name="section_id" value="{{ section_id }}">
+
+                    <div class="form-group">
+                        <label for="edit_title">Task title</label>
+                        <input type="text" id="edit_title" name="title" value="{{ task[1] }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit_due_date">Due date (optional)</label>
+                        <input type="date" id="edit_due_date" name="due_date"
+                            value="{{ task[2].strftime('%Y-%m-%d') if task[2] else '' }}">
+                    </div>
+
+                    <div class="form-group">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <label for="edit_group_set_id" style="margin-bottom: 0;">Groups to use</label>
+                            <a href="#" onclick="goToGroupsAndSaveDraft('{{ section_id }}'); return false;"
+                                class="modal-action-link">+ Create new group set</a>
+                        </div>
+                        <select id="edit_group_set_id" name="group_set_id" class="modal-search-input"
+                            style="margin-bottom: 0;">
+                            <option value="">No groups</option>
+                            {% for gs in group_sets %}
+                            <option value="{{ gs.id }}" {% if task[4]==gs.id %}selected{% endif %}>{{ gs.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <label for="edit_criteria_set_id" style="margin-bottom: 0;">Criteria to use</label>
+                            <a href="/dashboard/{{ section_id }}?tab=criteria" class="modal-action-link">+ Create new
+                                criteria set</a>
+                        </div>
+                        <select id="edit_criteria_set_id" name="criteria_set_id" class="modal-search-input"
+                            style="margin-bottom: 0;">
+                            <option value="">Default (Participation, Contribution, Quality, Reliability, Teamwork)
+                            </option>
+                            {% for cs in criteria_sets %}
+                            <option value="{{ cs.id }}" {% if task[6]==cs.id %}selected{% endif %}>{{ cs.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn-submit" style="margin-top: 10px;">Save changes</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="createCriteriaModal"
+            onclick="if (event.target === this) closeModal('createCriteriaModal')">
+            <div class="modal-content" onclick="event.stopPropagation()">
+                <div class="modal-header">
+                    <span>Create Criteria Set</span>
+                    <button type="button" class="close-btn" onclick="closeModal('createCriteriaModal')">&times;</button>
+                </div>
+                <form method="POST" action="/create_criteria_set" class="stack-form">
+                    <input type="hidden" name="section_id" value="{{ section_id }}">
+                    <div class="form-group">
+                        <label for="set_name">Criteria Set Name</label>
+                        <input type="text" id="set_name" name="set_name" placeholder="e.g. Project Rubric" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Criteria Items</label>
+                        <div id="criteriaInputList"
+                            style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;">
+                            <div class="criterion-row" style="display: flex; gap: 8px;">
+                                <input type="text" name="criteria[]" required
+                                    placeholder="Criterion name (e.g. Participation)" class="modal-search-input"
+                                    style="margin-bottom:0;">
+                                <button type="button" class="close-btn"
+                                    onclick="removeCriterionRow(this)">&times;</button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-rate" onclick="addCriterionRow()"
+                            style="width: 100%; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color);">+
+                            Add another criterion</button>
+                    </div>
+                    <button type="submit" class="btn-submit" style="margin-top: 10px;">Create criteria set</button>
+                </form>
+            </div>
+        </div>
+
+
+        {% for cs in criteria_sets %}
+        <div class="modal-overlay" id="editCriteriaModal_{{ cs.id }}"
+            onclick="if (event.target === this) closeModal('editCriteriaModal_{{ cs.id }}')">
+            <div class="modal-content" onclick="event.stopPropagation()">
+                <div class="modal-header">
+                    <span>Edit Criteria Set: {{ cs.name }}</span>
+                    <button type="button" class="close-btn"
+                        onclick="closeModal('editCriteriaModal_{{ cs.id }}')">&times;</button>
+                </div>
+                <form method="POST" action="/update_criteria_set" class="stack-form">
+                    <input type="hidden" name="criteria_set_id" value="{{ cs.id }}">
+                    <input type="hidden" name="section_id" value="{{ section_id }}">
+                    <div class="form-group">
+                        <label for="edit_set_name_{{ cs.id }}">Criteria Set Name</label>
+                        <input type="text" id="edit_set_name_{{ cs.id }}" name="set_name" value="{{ cs.name }}"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label>Criteria Items</label>
+                        <div id="editCriteriaList_{{ cs.id }}"
+                            style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;">
+                            {% for item in cs.criteria_items %}
+                            <div class="criterion-row" style="display: flex; gap: 8px;">
+                                <input type="text" name="criteria[]" value="{{ item.name }}" required
+                                    placeholder="Criterion name" class="modal-search-input" style="margin-bottom:0;">
+                                <button type="button" class="close-btn"
+                                    onclick="removeCriterionRow(this)">&times;</button>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <button type="button" class="btn-rate"
+                            onclick="addEditCriterionRow('editCriteriaList_{{ cs.id }}')"
+                            style="width: 100%; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color);">+
+                            Add another criterion</button>
+                    </div>
+                    <button type="submit" class="btn-submit" style="margin-top: 10px;">Save changes</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <!-- Script handling draft caching and UI toggling -->
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+
+</html>

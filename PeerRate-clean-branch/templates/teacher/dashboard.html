@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}PeerRate - Teacher Dashboard{% endblock %}
+{% block page_content %}
+    {% include "dashboard/_content.html" %}
+{% endblock %}
+{% block page_modals %}
+    {% include "shared/_join_modal.html" %}
+    {% include "teacher/_modals.html" %}
+{% endblock %}

@@ -1,0 +1,38 @@
+<div class="modal-overlay" id="joinModal" onclick="if (event.target === this) closeJoinModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <span>
+                {% if account_role == 'teacher' %}
+                Create a subject
+                {% else %}
+                Join a class
+                {% endif %}
+            </span>
+            <button type="button" class="close-btn" onclick="closeJoinModal()">&times;</button>
+        </div>
+
+        {% if account_role == 'student' %}
+        <form method="POST" action="/join_section">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <label for="join_code">Join with a code</label>
+                <input type="text" id="join_code" name="join_code" placeholder="Enter join code" required>
+            </div>
+            <button type="submit" class="btn-submit">Join class</button>
+        </form>
+
+        {% elif account_role == 'teacher' %}
+        <form method="POST" action="/create_subject" data-name-form="subject"
+            data-existing='{{ subjects|map(attribute=1)|list|tojson }}' novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <label for="subject_name">Create a new subject</label>
+                <input type="text" id="subject_name" name="subject_name" placeholder="Subject name" maxlength="100"
+                    required>
+                <p class="field-error" id="subjectError" role="alert" hidden></p>
+            </div>
+            <button type="submit" class="btn-submit">Create subject</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
