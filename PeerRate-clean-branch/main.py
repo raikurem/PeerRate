@@ -717,5 +717,5 @@ app.register_blueprint(teacher_bp)
 app.register_blueprint(student_bp)
 
 if __name__ == "__main__":
-    port = int(getenv("PORT", 5000))
+    port = int(getenv("PORT", 3306))
     app.run(host="0.0.0.0", port=port, debug=False)
